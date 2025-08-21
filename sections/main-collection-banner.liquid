@@ -1,0 +1,151 @@
+{% comment %}theme-check-disable ImgLazyLoading{% endcomment %}
+{{ 'component-collection-hero.css' | asset_url | stylesheet_tag }}
+{{ 'breadcrumb-filter.css' | asset_url | stylesheet_tag }}
+
+<script src="{{ 'custom-slider.js' | asset_url }}" defer="defer"></script>
+
+<div class="collection-hero{% if section.settings.show_collection_image and collection.image %} collection-hero--with-image{% endif %} color-{{ section.settings.color_scheme }} gradient">
+  <div class="collection-hero__inner page-width {% if settings.animations_reveal_on_scroll %} scroll-trigger animate--fade-in{% endif %}">
+    {%- if section.settings.breadcrumb -%}
+      <div class="breadcrumb-filter">
+        {% render 'breadcrumb' %}
+        <h1 class="collection-title">
+          <span class="visually-hidden">{{ 'sections.collection_template.title' | t }}: </span>
+          {{- collection.title | escape -}}
+        </h1>
+        <div class="custom-slider">
+          <div class="slider-track">
+            {% for category in shop.metaobjects.category.values %}
+              {%- assign brand_lower = category.brand | downcase -%}
+              {%- assign collection_lower = collection.title | downcase -%}
+              {%- if brand_lower == collection_lower -%}
+                <div class="slider-item" data-type="{{ category.type }}">
+                  <img
+                    srcset="
+                      {%- if category.image.width >= 165 -%}{{ category.image | image_url: width: 165 }} 165w,{%- endif -%}
+                      {%- if category.image.width >= 360 -%}{{ category.image | image_url: width: 360 }} 360w,{%- endif -%}
+                      {%- if category.image.width >= 533 -%}{{ category.image | image_url: width: 533 }} 533w,{%- endif -%}
+                      {%- if category.image.width >= 720 -%}{{ category.image | image_url: width: 720 }} 720w,{%- endif -%}
+                      {%- if category.image.width >= 940 -%}{{ category.image | image_url: width: 940 }} 940w,{%- endif -%}
+                      {%- if category.image.width >= 1066 -%}{{ category.image | image_url: width: 1066 }} 1066w,{%- endif -%}
+                      {{ category.image | image_url }} {{ category.image.width }}w
+                    "
+                    src="{{ category.image | image_url: width: 533 }}"
+                    sizes="(min-width: {{ settings.page_width }}px) {{ settings.page_width | minus: 130 | divided_by: 4 }}px, (min-width: 990px) calc((100vw - 130px) / 4), (min-width: 750px) calc((100vw - 120px) / 3), calc((100vw - 35px) / 2)"
+                    alt="{{ category.image.alt | escape }}"
+                    class="motion-reduce"
+                    {% unless lazy_load == false %}
+                      loading="lazy"
+                    {% endunless %}
+                    width="160"
+                    height="160"
+                  >
+                  <p>{{ category.title }}</p>
+                </div>
+              {%- endif -%}
+            {% endfor %}
+          </div>
+
+          <!-- Kontrol butonları -->
+          <div class="custom-control-panel">
+            <div class="filter-bar">
+              <select id="category-select" name="category" onchange="this.form.submit()">
+                <option class="custom-option-select" value="all" data-type="all">Products</option>
+                {% for category in shop.metaobjects.category.values %}
+                  {%- assign brand_lower = category.brand | downcase -%}
+                  {%- assign collection_lower = collection.title | downcase -%}
+                  {%- if brand_lower == collection_lower -%}
+                    <option
+                      class="custom-option-select"
+                      data-type="{{ category.type }}"
+                      value="{{ category.type }}"
+                      {% if request.params.category == category.type %}
+                        selected
+                      {% endif %}
+                    >
+                      {{ category.title | split: ' ' | first | downcase }}
+                    </option>
+                  {%- endif -%}
+                {% endfor %}
+              </select>
+            </div>
+            <div class="hr">.</div>
+            <div class="buttons">
+              <button class="custom-slider-btn prev"></button>
+              <button class="custom-slider-btn next"></button>
+            </div>
+          </div>
+        </div>
+      </div>
+    {%- else -%}
+      <div class="collection-hero__text-wrapper">
+        <h1 class="collection-hero__title">
+          <span class="visually-hidden">{{ 'sections.collection_template.title' | t }}: </span>
+          {{- collection.title | escape -}}
+        </h1>
+
+        {%- if section.settings.show_collection_description -%}
+          <div class="collection-hero__description rte">{{ collection.description }}</div>
+        {%- endif -%}
+      </div>
+    {%- endif -%}
+
+    {%- if section.settings.show_collection_image and collection.image -%}
+      <div class="collection-hero__image-container media gradient">
+        <img
+          srcset="
+            {%- if collection.image.width >= 165 -%}{{ collection.image | image_url: width: 165 }} 165w,{%- endif -%}
+            {%- if collection.image.width >= 360 -%}{{ collection.image | image_url: width: 360 }} 360w,{%- endif -%}
+            {%- if collection.image.width >= 535 -%}{{ collection.image | image_url: width: 535 }} 535w,{%- endif -%}
+            {%- if collection.image.width >= 750 -%}{{ collection.image | image_url: width: 750 }} 750w,{%- endif -%}
+            {%- if collection.image.width >= 1070 -%}{{ collection.image | image_url: width: 1070 }} 1070w,{%- endif -%}
+            {%- if collection.image.width >= 1500 -%}{{ collection.image | image_url: width: 1500 }} 1500w,{%- endif -%}
+            {{ collection.image | image_url }} {{ collection.image.width }}w
+          "
+          src="{{ collection.image | image_url: width: 750 }}"
+          sizes="(min-width: {{ settings.page_width }}px) {{ settings.page_width | minus: 100 | divided_by: 2 }}px, (min-width: 750px) calc(50vw - 130px), calc(50vw - 55px)"
+          alt="{{ collection.image.alt | escape }}"
+          width="{{ collection.image.width }}"
+          height="{{ collection.image.height }}"
+        >
+      </div>
+    {%- endif -%}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "t:sections.main-collection-banner.name",
+  "class": "section",
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": "t:sections.main-collection-banner.settings.paragraph.content"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_collection_description",
+      "default": true,
+      "label": "t:sections.main-collection-banner.settings.show_collection_description.label"
+    },
+    {
+      "type": "checkbox",
+      "id": "breadcrumb",
+      "default": false,
+      "label": "t:sections.collection-list.settings.breadcrumb.label"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_collection_image",
+      "default": false,
+      "label": "t:sections.main-collection-banner.settings.show_collection_image.label"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "t:sections.all.colors.label",
+      "default": "scheme-1"
+    }
+  ]
+}
+{% endschema %}

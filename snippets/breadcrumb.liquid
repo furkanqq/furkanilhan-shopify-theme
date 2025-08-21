@@ -1,0 +1,130 @@
+<div class="breadcrumb-wrapper">
+  <style>
+    .breadcrumb {
+      font-family: 'Helvetica Neue', Arial, sans-serif;
+      font-size: 14px;
+      margin: 20px 0;
+      padding: 10px 0;
+      color: #666;
+    }
+    
+    .breadcrumb__list {
+      display: flex;
+      flex-wrap: wrap;
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+    
+    .breadcrumb__item {
+      display: inline-flex;
+      align-items: center;
+      text-transform: uppercase;
+      font-size: 12px;
+    }
+    
+    .breadcrumb__item:not(:last-child)::after {
+      content: '/';
+      margin: 0 10px;
+      color: #999;
+    }
+    
+    .breadcrumb__link {
+      color: #555555;
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+    
+    .breadcrumb__link:hover {
+      color: rgb(124, 124, 124);
+      text-decoration: underline;
+    }
+    
+    .breadcrumb__link[aria-current="page"] {
+      color: #000;
+      transform: scale(1.1);
+      font-weight: 500;
+      pointer-events: none;
+    }
+    
+    @media (max-width: 768px) {
+      .breadcrumb {
+        font-size: 12px;
+      }
+      
+      .breadcrumb__item:not(:last-child)::after {
+        margin: 0 8px;
+      }
+    }
+  </style>
+
+  <nav class="breadcrumb" role="navigation" aria-label="Breadcrumbs">
+    <ol class="breadcrumb__list">
+      <li class="breadcrumb__item">
+        <a href="/" class="breadcrumb__link" title="Home">HOME</a>
+      </li>
+
+      {% if template.name == 'product' %}
+        {% if product.collections.size > 0 %}
+          {% assign product_collection = product.collections.first %}
+          <li class="breadcrumb__item">
+            <a href="{{ product_collection.url }}" class="breadcrumb__link" title="{{ product_collection.title }}">
+              {{ product_collection.title }}
+            </a>
+          </li>
+        {% endif %}
+        <li class="breadcrumb__item">
+          <span class="breadcrumb__link" aria-current="page">{{ product.title }}</span>
+        </li>
+
+      {% elsif template.name == 'collection' %}
+        <li class="breadcrumb__item">
+          <a href="/collections" class="breadcrumb__link" title="Collections">COLLECTIONS</a>
+        </li>
+        <li class="breadcrumb__item">
+          <span class="breadcrumb__link" aria-current="page">{{ collection.title }}</span>
+        </li>
+
+      {% elsif template.name == 'blog' %}
+        <li class="breadcrumb__item">
+          <span class="breadcrumb__link" aria-current="page">{{ blog.title }}</span>
+        </li>
+
+      {% elsif template.name == 'article' %}
+        <li class="breadcrumb__item">
+          <a href="{{ blog.url }}" class="breadcrumb__link" title="{{ blog.title }}">
+            {{ blog.title }}
+          </a>
+        </li>
+        <li class="breadcrumb__item">
+          <span class="breadcrumb__link" aria-current="page">{{ article.title }}</span>
+        </li>
+
+      {% elsif template.name == 'page' %}
+        <li class="breadcrumb__item">
+          <span class="breadcrumb__link" aria-current="page">{{ page.title }}</span>
+        </li>
+
+      {% elsif template.name == 'cart' %}
+        <li class="breadcrumb__item">
+          <span class="breadcrumb__link" aria-current="page">Shopping Cart</span>
+        </li>
+
+      {% else %}
+        {% comment %} Handle other templates or custom pages {% endcomment %}
+        {% assign path_parts = request.path | split: '/' %}
+        {% for part in path_parts %}
+          {% unless part == '' %}
+            <li class="breadcrumb__item">
+              {% if forloop.last %}
+                <span class="breadcrumb__link" aria-current="page">{{ part | capitalize }}</span>
+              {% else %}
+                <a href="/{{ part }}" class="breadcrumb__link">{{ part | capitalize }}</a>
+              {% endif %}
+            </li>
+          {% endunless %}
+        {% endfor %}
+      {% endif %}
+    </ol>
+  </nav>
+</div>

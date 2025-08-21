@@ -1,0 +1,34 @@
+{{ 'template-collection-slider.css' | asset_url | stylesheet_tag }}
+
+
+<div class="collection-slider">
+  <div class="slider-wrapper">
+    {% for cover in shop.metaobjects.car_seat_cover.values %}
+      <div class="slide">
+        <a href="{{ cover.link }}">
+          <img src="{{ cover.image | image_url: width: 300 }}" alt="{{ cover.name }}" width="full" height="200"/>
+          <p>{{ cover.title }}</p>
+        </a>
+      </div>
+    {% endfor %}
+  </div>
+</div>
+
+
+{% schema %}
+{
+  "name": "Collection Slider",
+  "settings": [
+    {
+      "type": "collection",
+      "id": "collection",
+      "label": "Select collection"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Collection Slider"
+    }
+  ]
+}
+{% endschema %}

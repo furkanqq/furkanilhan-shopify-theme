@@ -1,0 +1,16 @@
+.collection-slider {
+  overflow: hidden;
+  padding: 20px 0;
+}
+
+.slider-wrapper {
+  display: flex;
+  gap: 20px;
+  overflow-x: auto;
+  scroll-behavior: smooth;
+}
+
+.slide {
+  min-width: 200px;
+  text-align: center;
+}
